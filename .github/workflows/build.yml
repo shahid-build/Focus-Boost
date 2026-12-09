@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-latest
@@ -25,5 +27,13 @@ jobs:
         with:
           name: FocusBoost-macOS
           path: |
+            dist/FocusBoost.dmg
+            dist/FocusBoost.pkg
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Focus Boost v${{ github.run_number }}
+          files: |
             dist/FocusBoost.dmg
             dist/FocusBoost.pkg
