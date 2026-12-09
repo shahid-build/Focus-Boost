@@ -157,7 +157,8 @@ struct WindowStyler: NSViewRepresentable {
 }
 
 struct Glass<Content: View>: View {
-    @ViewBuilder var content: Content
+    let content: Content
+    init(@ViewBuilder _ content: () -> Content) { self.content = content() }
     var body: some View {
         content.padding(16).frame(maxWidth: .infinity, alignment: .leading)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -237,6 +238,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
+@MainActor
 struct FocusBoostApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var engine = Engine.shared

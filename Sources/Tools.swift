@@ -32,7 +32,8 @@ struct CleanItem: Identifiable {
 
 @MainActor final class Cleaner: ObservableObject {
     @Published var items: [CleanItem]
-    @Published var scanning = false, cleaning = false
+    @Published var scanning = false
+    @Published var cleaning = false
     @Published var lastFreed: Int64?
 
     init() {

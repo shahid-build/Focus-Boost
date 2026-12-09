@@ -1,17 +1,31 @@
 import SwiftUI
 import AppKit
 
-enum Tab: String, CaseIterable {
+enum AppTab: String, CaseIterable {
     case boost = "Boost", clean = "Clean", startup = "Startup", update = "Update"
-    var icon: String { switch self { case .boost: "bolt.fill"; case .clean: "sparkles"; case .startup: "power"; case .update: "arrow.down.circle.fill" } }
-    var tint: Color { switch self { case .boost: .indigo; case .clean: .cyan; case .startup: .orange; case .update: .green } }
+    var icon: String {
+        switch self {
+        case .boost: return "bolt.fill"
+        case .clean: return "sparkles"
+        case .startup: return "power"
+        case .update: return "arrow.down.circle.fill"
+        }
+    }
+    var tint: Color {
+        switch self {
+        case .boost: return .indigo
+        case .clean: return .cyan
+        case .startup: return .orange
+        case .update: return .green
+        }
+    }
 }
 
 struct RootView: View {
     @StateObject private var cleaner = Cleaner()
     @StateObject private var startup = Startup()
     @StateObject private var updater = Updater()
-    @State private var tab: Tab = .boost
+    @State private var tab: AppTab = .boost
 
     var body: some View {
         ZStack {
@@ -41,11 +55,11 @@ struct RootView: View {
 }
 
 struct TabBar: View {
-    @Binding var tab: Tab
+    @Binding var tab: AppTab
     @Namespace private var ns
     var body: some View {
         HStack(spacing: 4) {
-            ForEach(Tab.allCases, id: \.self) { t in
+            ForEach(AppTab.allCases, id: \.self) { t in
                 Button { withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { tab = t } } label: {
                     VStack(spacing: 3) {
                         Image(systemName: t.icon).font(.system(size: 16, weight: .semibold))
@@ -225,13 +239,13 @@ struct UpdateView: View {
     @EnvironmentObject var u: Updater
     var info: (String, String, String, Color) {
         switch u.state {
-        case .idle: ("arrow.triangle.2.circlepath", "Check for updates", "macOS \(u.version)", .blue)
-        case .checking: ("magnifyingglass", "Checking…", "Contacting Apple", .blue)
-        case .upToDate: ("checkmark.seal.fill", "You're up to date", "macOS \(u.version)", .green)
-        case .available: ("arrow.down.circle.fill", "\(u.items.count) update\(u.items.count == 1 ? "" : "s") available", "Ready to install", .orange)
-        case .installing: ("arrow.triangle.2.circlepath", "Installing…", "Keep your Mac awake and plugged in", .blue)
-        case .done(let m): ("checkmark.circle.fill", m, "", .green)
-        case .failed(let m): ("exclamationmark.triangle.fill", "Something went wrong", m, .red)
+        case .idle: return ("arrow.triangle.2.circlepath", "Check for updates", "macOS \(u.version)", .blue)
+        case .checking: return ("magnifyingglass", "Checking…", "Contacting Apple", .blue)
+        case .upToDate: return ("checkmark.seal.fill", "You're up to date", "macOS \(u.version)", .green)
+        case .available: return ("arrow.down.circle.fill", "\(u.items.count) update\(u.items.count == 1 ? "" : "s") available", "Ready to install", .orange)
+        case .installing: return ("arrow.triangle.2.circlepath", "Installing…", "Keep your Mac awake and plugged in", .blue)
+        case .done(let m): return ("checkmark.circle.fill", m, "", .green)
+        case .failed(let m): return ("exclamationmark.triangle.fill", "Something went wrong", m, .red)
         }
     }
     var busy: Bool { if case .checking = u.state { return true }; if case .installing = u.state { return true }; return false }
@@ -244,7 +258,7 @@ struct UpdateView: View {
                 VStack(spacing: 10) {
                     ZStack {
                         if busy { ProgressView().controlSize(.large) }
-                        else { Image(systemName: info.0).font(.system(size: 40)).foregroundStyle(info.3).symbolRenderingMode(.hierarchical) }
+                        else { Image(systemName: info.0).symbolRenderingMode(.hierarchical).font(.system(size: 40)).foregroundStyle(info.3) }
                     }.frame(height: 56)
                     Text(info.1).font(.system(size: 20, weight: .semibold, design: .rounded))
                     Text(info.2).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
