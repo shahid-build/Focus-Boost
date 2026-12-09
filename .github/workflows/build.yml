@@ -1,0 +1,29 @@
+name: Build Focus Boost
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build app, DMG and PKG
+        run: |
+          swift build -c release
+          BIN="$(swift build -c release --show-bin-path)/FocusBoost"
+          APP="dist/Focus Boost.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp "$BIN" "$APP/Contents/MacOS/FocusBoost"
+          cp Info.plist "$APP/Contents/Info.plist"
+          cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+          codesign --force --deep --sign - "$APP"
+          mkdir -p dist/dmg && cp -R "$APP" dist/dmg/ && ln -s /Applications dist/dmg/Applications
+          hdiutil create -volname "Focus Boost" -srcfolder dist/dmg -ov -format UDZO dist/FocusBoost.dmg
+          pkgbuild --component "$APP" --install-location /Applications dist/FocusBoost.pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FocusBoost-macOS
+          path: |
+            dist/FocusBoost.dmg
+            dist/FocusBoost.pkg
